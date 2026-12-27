@@ -26,7 +26,7 @@ Tệp gốc của IMDb lớn hơn giới hạn 100 MB của GitHub, nên kho ch�
 
 ## TVmaze
 
-385 trang `tvmaze/shows_page_0000.json` đến `shows_page_0384.json`, tải từ `https://api.tvmaze.com/shows?page=N` với N từ 0 tới khi API trả về 404, ngày 14/12/2026. Thư mục còn có `_nhat_ky_tai.json` ghi lại lần tải (386 tệp tất cả). Tổng cộng 91.616 show.
+385 trang `tvmaze/shows_page_0000.json` đến `shows_page_0384.json`, tải từ `https://api.tvmaze.com/shows?page=N` với N từ 0 tới khi API trả về 404, ngày 30/11/2026 (theo `ngay_tai_utc` trong `_nhat_ky_tai.json`). Thư mục còn có `_nhat_ky_tai.json` ghi lại lần tải (386 tệp tất cả). Tổng cộng 91.616 show.
 
 ## Script lọc
 
