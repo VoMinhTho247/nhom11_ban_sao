@@ -822,7 +822,7 @@ class PhanTichKhungGio:
         }
 
 
-def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+def tra_loi_cau_hoi(df: pd.DataFrame, *, cau_hinh: CauHinh | None = None) -> dict[str, object]:
     """Tra loi cau hoi: khung ngay-gio nao co series scripted an khach nhat.
 
     Tham so:
@@ -836,4 +836,4 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
     Ngoai le:
         ThieuCotError: khi bang thieu cot can thiet.
     """
-    return PhanTichKhungGio(CauHinh.mac_dinh()).tra_loi(df)
+    return PhanTichKhungGio(cau_hinh or CauHinh.mac_dinh()).tra_loi(df)

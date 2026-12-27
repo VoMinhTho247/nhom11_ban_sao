@@ -270,7 +270,7 @@ def test_cau_hinh_thieu_khoa(tmp_path):
 
 def test_cau_hinh_duong_dan_tuyet_doi(tmp_path):
     du_lieu = yaml.safe_load(CAU_HINH_YAML.read_text(encoding="utf-8"))
-    du_lieu["duong_dan"]["tvmaze"] = "C:/Users/x/tvmaze"
+    du_lieu["duong_dan"]["tvmaze"] = str(Path.cwd().resolve() / "tvmaze")  
     tep = tmp_path / "sai.yaml"
     tep.write_text(yaml.safe_dump(du_lieu), encoding="utf-8")
     with pytest.raises(LoiCauHinh):

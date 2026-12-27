@@ -1106,11 +1106,12 @@ def _doc_cau_hinh_mac_dinh() -> CauHinh:
     return CauHinh.tu_tep(tep)
 
 
-def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+def lam_sach(df: pd.DataFrame, *, cau_hinh: CauHinh | None = None) -> pd.DataFrame:
     """Lam sach mot bang du lieu theo cac buoc khai bao trong cau_hinh.yaml.
 
     Tham so:
         df: bang du lieu da ghep; khong bi sua truc tiep.
+        cau_hinh: CauHinh doc tu tep --cau-hinh; None thi doc cau_hinh.yaml mac dinh.
 
     Tra ve:
         Bang moi da qua cac buoc lam sach.
@@ -1119,15 +1120,17 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
         LoiCauHinh: khi cau_hinh.yaml khong khai bao buoc lam sach nao hoac khai bao sai.
         ThieuCotError: khi mot cot can thiet khong co trong df.
     """
-    return BoLamSach.tu_cau_hinh(_doc_cau_hinh_mac_dinh()).ap_dung(df)
+    return BoLamSach.tu_cau_hinh(cau_hinh or _doc_cau_hinh_mac_dinh()).ap_dung(df)
 
 
-def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame, *,
+                      cau_hinh: CauHinh | None = None) -> dict[str, int]:
     """Thong ke luong du lieu da xu ly giua bang truoc va bang sau khi lam sach.
 
     Tham so:
         truoc: bang truoc khi lam sach.
         sau: bang sau khi lam sach.
+        cau_hinh: CauHinh doc tu tep --cau-hinh; None thi doc cau_hinh.yaml mac dinh.
 
     Tra ve:
         Tu dien dung bon khoa "gia_tri_thieu", "ban_ghi_trung", "kieu_sai",
@@ -1137,5 +1140,5 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         ThieuCotError: khi truoc hoac sau thieu mot cot can dem.
         LoiCauHinh: khi cau_hinh.yaml khai bao buoc lam sach sai.
     """
-    bo_lam_sach = BoLamSach.tu_cau_hinh(_doc_cau_hinh_mac_dinh())
+    bo_lam_sach = BoLamSach.tu_cau_hinh(cau_hinh or _doc_cau_hinh_mac_dinh())
     return ThongKeLamSach(bo_lam_sach).so_sanh(truoc, sau)

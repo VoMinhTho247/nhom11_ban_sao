@@ -606,7 +606,8 @@ class BoVeBieuDo:
                     for bieu_do in self._cac_bieu_do]
 
 
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path, *,
+               cau_hinh: CauHinh | None = None) -> list[Path]:
     """Ve 5 bieu do phuc vu cau hoi phan tich.
 
     Tham so:
@@ -620,4 +621,4 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
         LoiDuLieu: khi bang rong hoac khong khung nao du so series.
         ThieuCotError: khi bang thieu cot can thiet.
     """
-    return BoVeBieuDo(CauHinh.mac_dinh()).ve_tat_ca(df, thu_muc_ra)
+    return BoVeBieuDo(cau_hinh or CauHinh.mac_dinh()).ve_tat_ca(df, thu_muc_ra)

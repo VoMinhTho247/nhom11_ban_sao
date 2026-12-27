@@ -26,7 +26,7 @@ Cách trả lời:
 
 Hai bảng IMDb ghép trái vào bảng TVmaze theo ma_imdb, bảng loại mạng ghép theo tên mạng. Trước khi ghép, mã IMDb của TVmaze có một số 0 thừa ở đầu (dạng `tt0` + 7 chữ số, ví dụ `tt04168082`) được sửa thành mã thật (`tt4168082`), nhưng chỉ khi mã sau khi sửa có trong IMDb (lần khảo sát thấy 43 mã như vậy, cả 43 đều khớp).
 
-Dữ liệu thô đã có sẵn trong `data/raw/` (tải ngày 14/12/2026, TVmaze 385 trang). Riêng `title.basics.tsv.gz` là bản đã lọc giữ tvSeries và tvMiniSeries; cách lọc và mã băm ở `data/raw/CACH_LAY_DU_LIEU.md`.
+Dữ liệu thô đã có sẵn trong `data/raw/`: TVmaze tải ngày 30/11/2026 (385 trang, theo `data/raw/tvmaze/_nhat_ky_tai.json`), hai tệp IMDb tải ngày 14/12/2026. Riêng `title.basics.tsv.gz` là bản đã lọc giữ tvSeries và tvMiniSeries; cách lọc và mã băm ở `data/raw/CACH_LAY_DU_LIEU.md`.
 
 ## Cach chay
 
@@ -57,12 +57,12 @@ while True:
     try:
         du_lieu = urllib.request.urlopen(f"https://api.tvmaze.com/shows?page={n}").read()
     except urllib.error.HTTPError as loi:
-        if loi.code == 404:   
+        if loi.code == 404:
             break
         raise
-    Path(f"data/raw/tvmaze/shows_page_{n}.json").write_bytes(du_lieu)
+    Path(f"data/raw/tvmaze/shows_page_{n:04d}.json").write_bytes(du_lieu)
     n += 1
-    time.sleep(0.6)           
+    time.sleep(0.6)
 EOF
 ```
 

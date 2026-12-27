@@ -5,7 +5,7 @@
 du_an:
   nhom: "11"
   thanh_vien: ["25280045", "25280127", "25280124"]
-  cau_hoi: "Phân tích khung ngày–giờ phát sóng ăn khách nhất của series scripted trên truyền hình Mỹ, giai đoạn 2000–2025, qua điểm và số phiếu bầu IMDb"
+  cau_hoi: "Series scripted của các mạng truyền hình Mỹ (2000–2025) phát vào khung ngày–giờ nào có điểm IMDb trung vị và số phiếu trung vị cao nhất, và mức vượt trội đó còn lại bao nhiêu phần trăm sau khi so cùng thể loại và cùng loại mạng?"
 # Cac nguon du lieu. "khoa" tro toi muc tuong ung trong "duong_dan" ben duoi.
 nguon_du_lieu:
   - {ten: "TVmaze: danh sach show (REST API)", loai: json, khoa: tvmaze}

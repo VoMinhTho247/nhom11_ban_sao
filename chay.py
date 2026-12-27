@@ -5,6 +5,8 @@ Vi du:
     python chay.py --giai-doan nap
 Cac giai doan: nap, lam-sach, phan-tich, bieu-do, tat-ca. Chay tu thu muc goc cua kho.
 """
+from __future__ import annotations
+
 import argparse
 import importlib
 import inspect
@@ -14,29 +16,51 @@ import platform
 import random
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+if TYPE_CHECKING:
+    from khung_gio_tv.cau_hinh import CauHinh
 
-from khung_gio_tv.cau_hinh import CauHinh  # noqa: E402
-from khung_gio_tv.lop_co_so import LoiCauHinh, LoiDuLieu, LoiNguon  # noqa: E402
-from khung_gio_tv.nap import (BoGhepBang, BoNapCoBanImdb, BoNapDiemImdb,  # noqa: E402
-                              BoNapLoaiMang, BoNapTvmaze)
-
-# Chua cau hinh nhat ky thi bo qua thong bao, tranh in trung voi dong [loi] cua main().
-logging.getLogger("chay").addHandler(logging.NullHandler())
-
+THU_MUC_SRC = Path(__file__).resolve().parent / "src"
 CAC_GIAI_DOAN = ("nap", "lam-sach", "phan-tich", "bieu-do")
 MO_DUN_TAO_BANG = ("phan_tich", "phan_ra")   # moi mo-dun co ham tao_cac_bang(df, cau_hinh)
 TEN_TEP_DA_GHEP = "da_ghep.pkl"      # ket qua giai doan nap, nam trong thu muc trung gian
 TEN_TEP_DA_SACH = "bang_sach.pkl"    # ket qua giai doan lam-sach, nam trong thu muc da xu ly
 
 
-def chuyen_sang_json(gia_tri):
-    """Doi cac kieu NumPy, Path, ngay gio sang kieu json ghi duoc."""
+def them_src_vao_duong_dan() -> None:
+    """Dua thu muc src vao sys.path de nhap duoc goi khung_gio_tv khi chay `python chay.py`.
+
+    Tham so:
+        Khong co.
+
+    Tra ve:
+        None.
+
+    Ngoai le:
+        Khong co.
+    """
+    if str(THU_MUC_SRC) not in sys.path:
+        sys.path.insert(0, str(THU_MUC_SRC))
+
+
+def chuyen_sang_json(gia_tri: object) -> object:
+    """Doi cac kieu NumPy, Path, ngay gio sang kieu json ghi duoc.
+
+    Tham so:
+        gia_tri: gia tri json.dumps khong tu ghi duoc.
+
+    Tra ve:
+        So hoac chuoi tuong ung (so NumPy -> so Python, Path -> chuoi dang a/b).
+
+    Ngoai le:
+        Khong co.
+    """
     if hasattr(gia_tri, "item"):
         return gia_tri.item()
     if isinstance(gia_tri, Path):
@@ -45,7 +69,18 @@ def chuyen_sang_json(gia_tri):
 
 
 def thiet_lap_nhat_ky(duong_dan_nhat_ky: Path, muc: str) -> logging.Logger:
-    """Ghi nhat ky vao tep (ghi de moi lan chay, vi day la nhat ky lan chay gan nhat)."""
+    """Ghi nhat ky vao tep, ghi de moi lan chay vi day la nhat ky cua lan chay gan nhat.
+
+    Tham so:
+        duong_dan_nhat_ky: tep nhat ky, thuong la ket_qua/nhat_ky.log.
+        muc: muc nhat ky (DEBUG, INFO, WARNING, ERROR, CRITICAL).
+
+    Tra ve:
+        Logger ten "chay" dung cho cac giai doan.
+
+    Ngoai le:
+        Khong co.
+    """
     duong_dan_nhat_ky.parent.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         filename=duong_dan_nhat_ky, filemode="w", encoding="utf-8", level=muc, force=True,
@@ -56,7 +91,18 @@ def thiet_lap_nhat_ky(duong_dan_nhat_ky: Path, muc: str) -> logging.Logger:
 class DieuPhoi:
     """Chay tung giai doan, ghi nhat ky va xuat ket_qua/tom_tat.json."""
 
-    def __init__(self, cau_hinh: CauHinh):
+    def __init__(self, cau_hinh: CauHinh) -> None:
+        """Tao bo dieu phoi tu cau hinh da doc.
+
+        Tham so:
+            cau_hinh: CauHinh doc tu tep --cau-hinh.
+
+        Tra ve:
+            None.
+
+        Ngoai le:
+            Khong co.
+        """
         self.cau_hinh = cau_hinh
         self.nhat_ky = logging.getLogger("chay")
         # bang dang xu ly (giu trong bo nho giua cac giai doan)
@@ -66,6 +112,17 @@ class DieuPhoi:
 
     # ------------------------------------------------------------ dieu phoi chung
     def chay(self, giai_doan: str) -> None:
+        """Chay mot giai doan, hoac ca bon giai doan khi giai_doan la "tat-ca".
+
+        Tham so:
+            giai_doan: mot trong nap, lam-sach, phan-tich, bieu-do, tat-ca.
+
+        Tra ve:
+            None. In "[xong] <giai doan>" sau moi giai doan va ghi tom_tat.json.
+
+        Ngoai le:
+            LoiCauHinh, LoiDuLieu: khi mot giai doan gap loi cau hinh hoac du lieu.
+        """
         random.seed(self.cau_hinh.seed)
         np.random.seed(self.cau_hinh.seed)
         cac_buoc = CAC_GIAI_DOAN if giai_doan == "tat-ca" else (giai_doan,)
@@ -78,6 +135,9 @@ class DieuPhoi:
 
     # ------------------------------------------------------------ cac giai doan
     def _giai_doan_nap(self) -> None:
+        from khung_gio_tv.nap import (BoGhepBang, BoNapCoBanImdb, BoNapDiemImdb, BoNapLoaiMang,
+                                      BoNapTvmaze)
+
         ch = self.cau_hinh
         doi_ten = ch.doi_ten_cot
         bo_ghep = BoGhepBang(
@@ -129,15 +189,17 @@ class DieuPhoi:
         self.tom_tat["hinh"] = [Path(h).as_posix() for h in cac_hinh]
 
     # ------------------------------------------------------------ ham ho tro
-    def _goi(self, ham, *doi_so):
+    def _goi(self, ham: Callable, *doi_so: object) -> object:
         """Goi ham; truyen them cau_hinh=... chi khi ham khai bao tham so ten cau_hinh."""
         if "cau_hinh" in inspect.signature(ham).parameters:
             return ham(*doi_so, cau_hinh=self.cau_hinh)
         return ham(*doi_so)
 
     @staticmethod
-    def _lay_ham(ten_mo_dun: str, ten_ham: str):
+    def _lay_ham(ten_mo_dun: str, ten_ham: str) -> Callable:
         """Lay ham cong khai tu mot mo-dun; bao loi ro rang neu thanh vien chua viet xong."""
+        from khung_gio_tv.lop_co_so import LoiDuLieu
+
         try:
             mo_dun = importlib.import_module(f"khung_gio_tv.{ten_mo_dun}")
         except ImportError as loi:
@@ -149,6 +211,8 @@ class DieuPhoi:
 
     def _bang_dau_vao(self, khoa_thu_muc: str, ten_tep: str, giai_doan_truoc: str) -> pd.DataFrame:
         """Lay bang tu bo nho neu vua chay giai doan truoc, khong thi doc tep da luu."""
+        from khung_gio_tv.lop_co_so import LoiNguon
+
         if self.bang is not None:
             return self.bang
         tep = self.cau_hinh.duong_dan(khoa_thu_muc) / ten_tep
@@ -191,7 +255,18 @@ class DieuPhoi:
                                   default=chuyen_sang_json), encoding="utf-8")
 
 
-def doc_tham_so(argv=None) -> argparse.Namespace:
+def doc_tham_so(argv: list[str] | None = None) -> argparse.Namespace:
+    """Doc tham so dong lenh --giai-doan va --cau-hinh.
+
+    Tham so:
+        argv: danh sach tham so; None thi doc tu dong lenh.
+
+    Tra ve:
+        Namespace co hai thuoc tinh giai_doan va cau_hinh.
+
+    Ngoai le:
+        SystemExit: argparse thoat voi ma 2 khi --giai-doan khong hop le.
+    """
     bo_doc = argparse.ArgumentParser(description="Phan tich khung gio truyen hinh an khach")
     bo_doc.add_argument("--giai-doan", choices=[*CAC_GIAI_DOAN, "tat-ca"], default="tat-ca",
                         help="giai doan can chay (mac dinh: tat-ca)")
@@ -200,9 +275,26 @@ def doc_tham_so(argv=None) -> argparse.Namespace:
     return bo_doc.parse_args(argv)
 
 
-def main(argv=None) -> int:
-    """Chay chuong trinh. Tra ve 0 neu thanh cong, khac 0 neu co loi (khong in truy vet)."""
+def main(argv: list[str] | None = None) -> int:
+    """Chay chuong trinh tu dong lenh.
+
+    Tham so:
+        argv: danh sach tham so; None thi doc tu dong lenh.
+
+    Tra ve:
+        0 neu thanh cong; 1 neu loi cau hinh hoac du lieu; 2 neu loi khong du kien.
+        Khong de truy vet tran ra man hinh.
+
+    Ngoai le:
+        Khong co; moi loi duoc bat, ghi nhat ky va doi thanh ma thoat.
+    """
     tham_so = doc_tham_so(argv)
+    them_src_vao_duong_dan()
+    from khung_gio_tv.cau_hinh import CauHinh
+    from khung_gio_tv.lop_co_so import LoiCauHinh, LoiDuLieu
+
+    # Chua cau hinh nhat ky thi bo qua thong bao, tranh in trung voi dong [loi] ben duoi.
+    logging.getLogger("chay").addHandler(logging.NullHandler())
     try:
         cau_hinh = CauHinh.tu_tep(tham_so.cau_hinh)
         thiet_lap_nhat_ky(cau_hinh.duong_dan("nhat_ky"), cau_hinh.muc_nhat_ky)
